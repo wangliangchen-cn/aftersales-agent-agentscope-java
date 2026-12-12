@@ -76,4 +76,14 @@ class ReadOnlyAgentToolsTests {
         assertFalse(ReadOnlyAgentTools.isTransient(new IllegalArgumentException("bad argument")));
         assertFalse(ReadOnlyAgentTools.isTransient(new SecurityException("forbidden")));
     }
+
+    @Test
+    void onlyPlainOrderFactsCanUseTransactionEvidenceWithoutPolicy() {
+        assertTrue(ReadOnlyReActAnswer.isPlainOrderFactQuestion(
+                "TXN-0001这笔订单买了什么？", "订单与支付"));
+        assertFalse(ReadOnlyReActAnswer.isPlainOrderFactQuestion(
+                "TXN-0001的发票在哪？", "订单与支付"));
+        assertFalse(ReadOnlyReActAnswer.isPlainOrderFactQuestion(
+                "TXN-0001的商品能退货吗？", "售后与退款"));
+    }
 }

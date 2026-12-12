@@ -82,14 +82,28 @@ final class ReadOnlyReActAnswer {
             if (tools.callCount() > ReadOnlyAgentTools.MAX_CALLS) {
                 return AftersalesWorkflow.transfer(category, "已达到本轮查询步数上限，请补充具体问题或转人工");
             }
-            if (tools.policyLookupFailed() || tools.policyEvidence().isEmpty()) {
-                return AftersalesWorkflow.transfer(category, "政策依据暂不可用或未找到适用段落，请转人工核查");
-            }
             if (selectedTransactionId != null && tools.orderEvidence().stream()
                     .noneMatch(order -> selectedTransactionId.equals(order.transactionId()))) {
                 return AftersalesWorkflow.transfer(category,
                         tools.orderLookupFailed() ? "订单暂时无法核验，请稍后重试或转人工"
                                 : "尚未核验这笔订单，请补充订单信息或转人工");
+            }
+            if (tools.policyEvidence().isEmpty() && selectedTransactionId != null
+                    && isPlainOrderFactQuestion(question, category)) {
+                DemoOrderService.OrderRecord order = tools.orderEvidence().stream()
+                        .filter(item -> selectedTransactionId.equals(item.transactionId()))
+                        .findFirst().orElseThrow();
+                return new AftersalesWorkflow.Result("已回答", category,
+                        "已核验订单 " + order.transactionId() + "：商品为" + order.productName()
+                                + "，数量 " + order.quantity() + "，购买总额 "
+                                + String.format(java.util.Locale.ROOT, "%.2f", order.totalCents() / 100.0)
+                                + " " + order.currency() + "，交易表状态 " + order.status()
+                                + "。当前记录不包含物流、签收或退款到账信息。",
+                        List.of(), List.of(new AftersalesWorkflow.TransactionCitation(
+                                order.transactionId(), order.sku())), List.of(), "");
+            }
+            if (tools.policyLookupFailed() || tools.policyEvidence().isEmpty()) {
+                return AftersalesWorkflow.transfer(category, "政策依据暂不可用或未找到适用段落，请转人工核查");
             }
             PolicyAnswerAgent.AnswerDraft draft = response == null ? null
                     : response.getStructuredData(PolicyAnswerAgent.AnswerDraft.class);
@@ -107,5 +121,15 @@ final class ReadOnlyReActAnswer {
                             ? "当前无法检索政策或生成回答，请稍后重试或转人工"
                             : "回答生成暂不可用；已检索到政策，但为避免误答请转人工核查");
         }
+    }
+
+    static boolean isPlainOrderFactQuestion(String question, String category) {
+        if (!"订单与支付".equals(category) || question == null) return false;
+        if (question.contains("发票") || question.contains("退款") || question.contains("退货")
+                || question.contains("换货") || question.contains("赔偿")
+                || question.contains("物流") || question.contains("发货")) return false;
+        return question.contains("买了什么") || question.contains("买的什么")
+                || question.contains("商品") || question.contains("金额")
+                || question.contains("支付状态") || question.contains("订单状态");
     }
 }
