@@ -23,11 +23,19 @@
 
 ## 线上测试账号
 
-打开 [线上演示页面](https://aftersales-web-production.up.railway.app/) 后，可以使用以下两个普通买家账号登录。商品、订单和账号均为模拟数据；两个账号的对话历史分别保存。公开演示密码可能会轮换。请勿将真实个人信息输入演示环境。
+打开 [线上演示页面](https://aftersales-web-production.up.railway.app/) 后，可使用以下十个普通买家账号登录。商品、订单和账号均为模拟数据；每个账号只能查看自己有权查询的订单，对话历史分别保存。公开演示密码可能会轮换。请勿将真实个人信息输入演示环境。
 
-| 账号 ID | 测试密码 | 可验证的场景 |
+| 账号 ID | 测试密码 | 说明 |
 | --- | --- | --- |
-| CUST-001 | iGuUjqDNQ3whfODSV+hkOBm1qvr9WJ3a | 有订单的买家；查看本人订单与售后政策 |
-| CUST-005 | jesxrrQdavE1a+yodrkfPaZLJ7hGalZs | 无订单的买家；验证空订单与一般政策咨询 |
+| CUST-001 | iGuUjqDNQ3whfODSV+hkOBm1qvr9WJ3a | 买家测试账号 |
+| CUST-002 | d4GTmgcnZts/icmItu8dHa0SF7acFpj1 | 买家测试账号 |
+| CUST-003 | XxLtajXE8lDZ25a8Iwdkr+QJxK/DVfD2 | 买家测试账号 |
+| CUST-004 | CTsPMIxY+0oEn1Be6hYetizfNno1d/5w | 买家测试账号 |
+| CUST-005 | jesxrrQdavE1a+yodrkfPaZLJ7hGalZs | 无订单买家 |
+| CUST-006 | uYfBPZs1U92/Lzq7E3+GLXpMWABgtGLW | 买家测试账号 |
+| CUST-007 | LgbpQP5wNMes7kU4Uwa2bPVQp1p2Hqwb | 买家测试账号 |
+| CUST-008 | iCEaR80V/LzdVGqaMMFEeEnedmnLkLkL | 买家测试账号 |
+| CUST-009 | azMqp9CUDLHUICoL2AGIT5uTxsHmpNv/ | 买家测试账号 |
+| CUST-010 | HfTJJuqbINfTGmHYkp58EEKhx+bBUD2u | 无订单买家 |
 
-管理员账号和其余测试账号仅供项目维护，不在公开仓库中发布。以上密码仅适用于线上演示；本机 H2 首次启动时会随机生成另一组密码，保存在被 Git 忽略的 `data/demo-accounts.md`。
+管理员 `ADMIN-001` 的密码不在公开仓库发布。以上密码仅适用于线上演示；本机 H2 首次启动时会随机生成另一组密码，保存在被 Git 忽略的 `data/demo-accounts.md`。
