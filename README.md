@@ -11,12 +11,23 @@
 3. 在此目录执行 `./work/start-local.ps1`。脚本会运行现有测试、打包并启动 JAR；按 Ctrl+C 停止。
 4. 浏览器打开 `http://127.0.0.1:8081/` 使用售后网页；访问 `http://127.0.0.1:8081/actuator/health` 可确认状态为 `UP`。
 
-持久化数据库和本机测试账号文件位于 `data/`，不会因重启恢复初始样本。更多命令与指标说明见[本机部署与监控](../outputs/部署与监控/MVP本机部署与监控.md)。
+持久化数据库和本机测试账号文件位于 `data/`，不会因重启恢复初始样本。更多命令与指标说明见[本机部署与监控](docs/本机部署与监控.md)。
 
 网页是连续对话界面：直接输入问题，信息不足时客服会追问；侧栏保留测试账号登录和当前账号可查询的订单。点击订单会把订单号放入输入框，也可以自行描述商品。回答中可以展开政策段落与已核验的交易来源。普通聊天消息不展示请求编号；服务端仍为每次发送生成编号供排查。
 
-网页使用 `POST /api/chat/send` 和 `GET /api/chat/history`。已登录账号的对话及待补充问题写入 `data/aftersales-shop.mv.db`，再次登录会恢复；较早消息可在页面顶部继续加载。访客对话只保存在当前 HTTP 会话中，登录时并入该账号历史。原有的单次问答接口 `POST /api/tickets/classify`、`POST /api/tickets/answer` 仍可使用；其他接口包括 `POST /api/auth/login`、`GET /api/orders`。具体订单信息只会从当前登录账号有权查询的记录读取。退款的“转人工”只是接口状态，不代表人工客服已经接单。详见[终版设计与生产迁移](../outputs/设计/售后Agent终版审阅.md)。
+网页使用 `POST /api/chat/send` 和 `GET /api/chat/history`。已登录账号的对话及待补充问题写入 `data/aftersales-shop.mv.db`，再次登录会恢复；较早消息可在页面顶部继续加载。访客对话只保存在当前 HTTP 会话中，登录时并入该账号历史。原有的单次问答接口 `POST /api/tickets/classify`、`POST /api/tickets/answer` 仍可使用；其他接口包括 `POST /api/auth/login`、`GET /api/orders`。具体订单信息只会从当前登录账号有权查询的记录读取。退款的“转人工”只是接口状态，不代表人工客服已经接单。详见[终版设计与生产迁移](docs/终版设计与生产迁移.md)。
 
 ## Railway 云端配置
 
 云端使用 PostgreSQL 保存数据及对话历史，Redis 保存共享会话、登录限流和同账号对话锁。云端仅允许登录用户发送售后咨询，旧的 `/api/tickets/*` 演示接口在 `cloud` 配置下不启用。完整变量与检查步骤见 [Railway 部署与运维](DEPLOYMENT.md)。本机 H2 数据不会自动复制到云端。
+
+## 线上测试账号
+
+打开 [线上演示页面](https://aftersales-web-production.up.railway.app/) 后，可以使用以下两个普通买家账号登录。商品、订单和账号均为模拟数据；两个账号的对话历史分别保存。公开演示密码可能会轮换。请勿将真实个人信息输入演示环境。
+
+| 账号 ID | 测试密码 | 可验证的场景 |
+| --- | --- | --- |
+| CUST-001 | iGuUjqDNQ3whfODSV+hkOBm1qvr9WJ3a | 有订单的买家；查看本人订单与售后政策 |
+| CUST-005 | jesxrrQdavE1a+yodrkfPaZLJ7hGalZs | 无订单的买家；验证空订单与一般政策咨询 |
+
+管理员账号和其余测试账号仅供项目维护，不在公开仓库中发布。以上密码仅适用于线上演示；本机 H2 首次启动时会随机生成另一组密码，保存在被 Git 忽略的 `data/demo-accounts.md`。

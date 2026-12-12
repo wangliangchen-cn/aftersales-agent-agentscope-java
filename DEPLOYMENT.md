@@ -10,7 +10,7 @@
 
 1. 在本机执行 `./work/Rotate-CloudCredentials.ps1`。生成的 `data/cloud-bootstrap-credentials-rotated.json` 是首次建库用的 11 个独立密码；`data/cloud-account-list-rotated.md` 供本机查看。两者均被 Git 忽略。`target/railway-vars-rotated.json` 可导入 Railway Raw Editor，其中不包含 DeepSeek Key。不要将这些文件内容贴到聊天中。
 2. 在 Railway 新建项目，添加 PostgreSQL 和 Redis 服务，数据库保持私有网络访问。
-3. 从私有 GitHub 仓库创建应用服务，根目录使用仓库根目录；仓库内的 `Dockerfile` 构建 `cloud` Maven profile。
+3. 从 GitHub 仓库创建应用服务，根目录使用仓库根目录；仓库内的 `Dockerfile` 构建 `cloud` Maven profile。
 
 ## 应用服务变量
 
