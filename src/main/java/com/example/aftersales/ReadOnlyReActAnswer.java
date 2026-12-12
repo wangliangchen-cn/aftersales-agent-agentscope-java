@@ -11,10 +11,14 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** The model chooses read-only tools; the server checks all evidence before returning an answer. */
 final class ReadOnlyReActAnswer {
     private static final Duration MODEL_TIMEOUT = Duration.ofSeconds(35);
+    private static final Pattern SKU = Pattern.compile("(?<![A-Z0-9-])SHOP-[0-9]{4}(?![A-Z0-9-])",
+            Pattern.CASE_INSENSITIVE);
 
     private final PolicyRetriever policies;
     private final DemoOrderService orders;
@@ -102,6 +106,24 @@ final class ReadOnlyReActAnswer {
                         List.of(), List.of(new AftersalesWorkflow.TransactionCitation(
                                 order.transactionId(), order.sku())), List.of(), "");
             }
+            if (isPlainProductFactQuestion(question, category)) {
+                Matcher sku = SKU.matcher(question);
+                if (sku.find()) {
+                    String requested = sku.group().toUpperCase(java.util.Locale.ROOT);
+                    ReadOnlyAgentTools.ProductRecord product = tools.productEvidence().stream()
+                            .filter(item -> requested.equals(item.sku())).findFirst().orElse(null);
+                    if (product != null) {
+                        return new AftersalesWorkflow.Result("已回答", category,
+                                "当前商品库显示：" + product.name() + "（" + product.sku() + "）"
+                                        + "，展示价 " + String.format(java.util.Locale.ROOT,
+                                        "%.2f", product.priceCents() / 100.0) + " "
+                                        + product.currency() + "，库存 " + product.stock()
+                                        + "。来源：商品库 SKU " + product.sku()
+                                        + "。价格和库存可能变化，请以下单页面为准。",
+                                List.of(), List.of(), List.of(), "");
+                    }
+                }
+            }
             if (tools.policyLookupFailed() || tools.policyEvidence().isEmpty()) {
                 return AftersalesWorkflow.transfer(category, "政策依据暂不可用或未找到适用段落，请转人工核查");
             }
@@ -131,5 +153,12 @@ final class ReadOnlyReActAnswer {
         return question.contains("买了什么") || question.contains("买的什么")
                 || question.contains("商品") || question.contains("金额")
                 || question.contains("支付状态") || question.contains("订单状态");
+    }
+
+    static boolean isPlainProductFactQuestion(String question, String category) {
+        if (!"通用咨询".equals(category) || question == null) return false;
+        return SKU.matcher(question).find()
+                && (question.contains("价格") || question.contains("多少钱")
+                || question.contains("库存") || question.contains("有货"));
     }
 }

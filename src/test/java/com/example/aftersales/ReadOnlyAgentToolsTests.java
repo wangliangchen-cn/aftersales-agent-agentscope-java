@@ -66,6 +66,7 @@ class ReadOnlyAgentToolsTests {
         assertTrue(tools.searchPolicy("退货需要什么资料").contains("证据ID"));
         assertFalse(tools.policyEvidence().isEmpty());
         assertTrue(tools.searchProduct("SHOP-0001").contains("SHOP-0001"));
+        assertEquals("SHOP-0001", tools.productEvidence().get(0).sku());
         assertThrows(IllegalArgumentException.class, () -> tools.searchProduct("%".repeat(81)));
     }
 
@@ -85,5 +86,9 @@ class ReadOnlyAgentToolsTests {
                 "TXN-0001的发票在哪？", "订单与支付"));
         assertFalse(ReadOnlyReActAnswer.isPlainOrderFactQuestion(
                 "TXN-0001的商品能退货吗？", "售后与退款"));
+        assertTrue(ReadOnlyReActAnswer.isPlainProductFactQuestion(
+                "SHOP-0001现在价格和库存多少？", "通用咨询"));
+        assertFalse(ReadOnlyReActAnswer.isPlainProductFactQuestion(
+                "SHOP-0001能退货吗？", "售后与退款"));
     }
 }

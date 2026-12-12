@@ -39,6 +39,7 @@ final class ReadOnlyAgentTools {
     private final AtomicInteger retries = new AtomicInteger();
     private final Map<String, PolicyRetriever.PolicyHit> foundPolicies = new LinkedHashMap<>();
     private final Map<String, DemoOrderService.OrderRecord> foundOrders = new LinkedHashMap<>();
+    private final Map<String, ProductRecord> foundProducts = new LinkedHashMap<>();
     private boolean orderLookupFailed;
     private boolean policyLookupFailed;
 
@@ -72,6 +73,10 @@ final class ReadOnlyAgentTools {
     List<DemoOrderService.OrderRecord> orderEvidence() {
         return List.copyOf(foundOrders.values());
     }
+
+    record ProductRecord(String sku, String name, long priceCents, String currency, int stock) {}
+
+    List<ProductRecord> productEvidence() { return List.copyOf(foundProducts.values()); }
 
     boolean orderLookupFailed() { return orderLookupFailed; }
     boolean policyLookupFailed() { return policyLookupFailed; }
@@ -167,16 +172,24 @@ final class ReadOnlyAgentTools {
         String term = "%" + keyword.trim().toLowerCase().replace("\\", "\\\\")
                 .replace("%", "\\%").replace("_", "\\_") + "%";
         try {
-            List<String> products = retryTransient(() -> jdbc.query(
+            List<ProductRecord> products = retryTransient(() -> jdbc.query(
                     "SELECT sku, display_name, current_price_cents, currency, stock_quantity "
                             + "FROM demo_product WHERE active = TRUE "
                             + "AND (LOWER(display_name) LIKE ? ESCAPE '\\' OR LOWER(sku) LIKE ? ESCAPE '\\') "
                             + "ORDER BY sku LIMIT 5",
-                    (rs, row) -> rs.getString("sku") + " | " + rs.getString("display_name")
-                            + " | 现价(分): " + rs.getLong("current_price_cents")
-                            + " " + rs.getString("currency") + " | 库存: " + rs.getInt("stock_quantity"),
+                    (rs, row) -> new ProductRecord(rs.getString("sku"),
+                            rs.getString("display_name"), rs.getLong("current_price_cents"),
+                            rs.getString("currency"), rs.getInt("stock_quantity")),
                     term, term));
-            return products.isEmpty() ? "未找到匹配的上架商品。" : String.join("\n", products);
+            StringBuilder result = new StringBuilder();
+            for (ProductRecord product : products) {
+                foundProducts.put(product.sku(), product);
+                result.append(product.sku()).append(" | ").append(product.name())
+                        .append(" | 现价(分): ").append(product.priceCents())
+                        .append(' ').append(product.currency())
+                        .append(" | 库存: ").append(product.stock()).append('\n');
+            }
+            return products.isEmpty() ? "未找到匹配的上架商品。" : result.toString();
         } catch (RuntimeException failure) {
             return "商品查询暂不可用；不得声称已核验价格或库存。";
         }
