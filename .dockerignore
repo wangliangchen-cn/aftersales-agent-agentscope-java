@@ -1,0 +1,6 @@
+target
+data
+.idea
+.mvn
+work
+*.log

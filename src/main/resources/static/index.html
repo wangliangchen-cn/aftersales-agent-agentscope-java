@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbfb">
+  <title>售后咨询 · Aftercare</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-shade" class="sidebar-shade" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="账号与订单">
+      <a class="brand" href="/" aria-label="售后咨询首页"><span class="brand-icon" aria-hidden="true">✳</span><span>AFTERCARE</span></a>
+
+      <div class="sidebar-section account-section">
+        <div class="side-heading"><span>当前账号</span><span id="account-state" class="side-meta">访客</span></div>
+        <form id="login-form" class="login-form">
+          <p>登录后可以查询自己的订单。测试账号见本机 <code>data/demo-accounts.md</code>。</p>
+          <label for="account-id">账号 ID</label>
+          <input id="account-id" name="accountId" autocomplete="username" maxlength="20" placeholder="CUST-001" required>
+          <label for="password">测试密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="输入测试密码" required>
+          <button id="login-button" type="submit" class="login-button">登录</button>
+        </form>
+        <div id="account-info" class="account-info" hidden>
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">客</span>
+          <div class="account-copy"><strong id="account-name">—</strong><small id="account-detail">—</small></div>
+          <button id="logout-button" type="button" class="logout-button" title="退出登录">退出</button>
+        </div>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="sidebar-section orders-section" id="orders">
+        <div class="side-heading"><span>可查询订单</span><span id="orders-count" class="side-meta">—</span></div>
+        <p id="orders-empty" class="orders-empty">登录后显示当前账号有权查看的订单。</p>
+        <div id="orders-list" class="orders-list" hidden></div>
+        <p class="orders-help">点击订单可把订单号放进输入框，也可以直接用一句话描述问题。</p>
+      </div>
+
+      <div class="sidebar-bottom"><span class="status-dot" aria-hidden="true"></span> 本机演示 <span class="side-divider">·</span> 退款由人工核查</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="打开账号与订单侧栏" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+        <div class="topbar-title"><strong>售后咨询</strong><small>一步步聊清问题，再给出有来源的答复</small></div>
+        <a class="health-link" href="/actuator/health" target="_blank" rel="noopener"><span class="status-dot" aria-hidden="true"></span> 服务状态</a>
+      </header>
+
+      <main id="chat-scroll" class="chat-scroll">
+        <div id="conversation" class="conversation" role="log" aria-live="polite" aria-label="售后咨询对话">
+          <button id="load-older" class="new-chat" type="button" hidden>加载更早的消息</button>
+          <div id="welcome" class="welcome">
+            <span class="welcome-icon" aria-hidden="true">✳</span>
+            <h1>有什么售后问题？</h1>
+            <p>直接描述遇到的情况。我会在需要时追问商品或订单信息，<br class="desktop-break">再依据政策和你有权查看的交易记录回答。</p>
+          </div>
+        </div>
+      </main>
+
+      <div class="composer-area">
+        <div class="composer-inner">
+          <form id="chat-form" class="chat-form">
+            <label class="sr-only" for="message-input">发送消息</label>
+            <textarea id="message-input" name="message" rows="2" maxlength="2000" placeholder="描述你的售后问题…" required></textarea>
+            <button id="send-button" type="submit" aria-label="发送消息"><span aria-hidden="true">↑</span></button>
+          </form>
+          <div class="composer-foot"><span>Enter 发送 <span class="foot-separator">·</span> Shift + Enter 换行</span><span>回答会标注政策来源 <span class="foot-separator">·</span> 不会自动退款</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

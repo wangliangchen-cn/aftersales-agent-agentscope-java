@@ -1,0 +1,162 @@
+[
+  {
+    "code": "CLOTHING", "name": "服装", "variantStepCents": 300,
+    "variants": ["黑色 M", "白色 L", "藏青 XL", "米白 M", "灰色 L"],
+    "items": [
+      {"name": "纯棉圆领短袖T恤", "priceCents": 9900},
+      {"name": "宽松连帽卫衣", "priceCents": 15900},
+      {"name": "直筒休闲牛仔裤", "priceCents": 18900},
+      {"name": "轻薄防风夹克", "priceCents": 25900},
+      {"name": "针织开衫", "priceCents": 16900},
+      {"name": "棉质长袖衬衫", "priceCents": 13900},
+      {"name": "高腰百褶半身裙", "priceCents": 12900},
+      {"name": "保暖羽绒马甲", "priceCents": 29900},
+      {"name": "宽松运动长裤", "priceCents": 11900},
+      {"name": "亚麻短袖连衣裙", "priceCents": 22900}
+    ]
+  },
+  {
+    "code": "FOOTWEAR", "name": "鞋靴", "variantStepCents": 500,
+    "variants": ["黑色 39码", "白色 40码", "深灰 41码", "卡其 42码", "藏青 43码"],
+    "items": [
+      {"name": "透气网面跑步鞋", "priceCents": 29900},
+      {"name": "低帮帆布休闲鞋", "priceCents": 12900},
+      {"name": "防滑徒步鞋", "priceCents": 35900},
+      {"name": "皮面商务休闲鞋", "priceCents": 39900},
+      {"name": "轻便运动板鞋", "priceCents": 21900},
+      {"name": "保暖短筒雪地靴", "priceCents": 28900},
+      {"name": "软底室内拖鞋", "priceCents": 5900},
+      {"name": "防水雨靴", "priceCents": 15900},
+      {"name": "缓震训练鞋", "priceCents": 32900},
+      {"name": "真皮乐福鞋", "priceCents": 45900}
+    ]
+  },
+  {
+    "code": "ELECTRONICS", "name": "电子产品", "variantStepCents": 1500,
+    "variants": ["曜石黑", "珍珠白", "深空灰", "冰川银", "海雾蓝"],
+    "items": [
+      {"name": "24英寸高清显示器", "priceCents": 99900},
+      {"name": "入耳式无线蓝牙耳机", "priceCents": 19900},
+      {"name": "双频千兆无线路由器", "priceCents": 23900},
+      {"name": "10000mAh移动电源", "priceCents": 12900},
+      {"name": "无线静音鼠标", "priceCents": 7900},
+      {"name": "机械键盘 87键", "priceCents": 29900},
+      {"name": "1080P网络摄像头", "priceCents": 15900},
+      {"name": "便携蓝牙音箱", "priceCents": 24900},
+      {"name": "10英寸平板电脑", "priceCents": 129900},
+      {"name": "电子阅读器 6英寸", "priceCents": 79900}
+    ]
+  },
+  {
+    "code": "FURNITURE", "name": "家具", "variantStepCents": 150,
+    "variants": ["原木色", "胡桃木色", "奶油白", "浅灰色", "深灰色"],
+    "items": [
+      {"name": "免打孔墙面置物架", "priceCents": 4900},
+      {"name": "简约床头柜", "priceCents": 21900},
+      {"name": "四层收纳书架", "priceCents": 35900},
+      {"name": "可折叠电脑桌", "priceCents": 29900},
+      {"name": "实木餐椅", "priceCents": 39900},
+      {"name": "双人布艺沙发", "priceCents": 189900},
+      {"name": "小户型圆形餐桌", "priceCents": 69900},
+      {"name": "带抽屉办公桌", "priceCents": 79900},
+      {"name": "布面休闲单椅", "priceCents": 45900},
+      {"name": "玄关多层鞋柜", "priceCents": 54900}
+    ]
+  },
+  {
+    "code": "APPLIANCES", "name": "家用电器", "variantStepCents": 150,
+    "variants": ["白色", "银色", "黑色", "浅灰色", "奶油色"],
+    "items": [
+      {"name": "1.5L自动断电电热水壶", "priceCents": 7900},
+      {"name": "迷你桌面加湿器", "priceCents": 9900},
+      {"name": "手持挂烫机", "priceCents": 16900},
+      {"name": "多功能电煮锅 2L", "priceCents": 18900},
+      {"name": "空气循环扇", "priceCents": 26900},
+      {"name": "家用除螨仪", "priceCents": 32900},
+      {"name": "小型空气炸锅 3L", "priceCents": 29900},
+      {"name": "台式净水器", "priceCents": 69900},
+      {"name": "无线手持吸尘器", "priceCents": 89900},
+      {"name": "双门小型冰箱", "priceCents": 129900}
+    ]
+  },
+  {
+    "code": "BOOKS", "name": "图书", "variantStepCents": 100,
+    "variants": ["平装版", "精装版", "彩绘版", "大字版", "礼盒版"],
+    "items": [
+      {"name": "《零基础学习Python》", "priceCents": 3900},
+      {"name": "《城市里的小小科学家》", "priceCents": 4900},
+      {"name": "《世界地理趣味地图册》", "priceCents": 5900},
+      {"name": "《家庭烘焙入门》", "priceCents": 4500},
+      {"name": "《设计师的配色练习》", "priceCents": 6900},
+      {"name": "《中国古代故事选读》", "priceCents": 4200},
+      {"name": "《青少年天文观察手册》", "priceCents": 5500},
+      {"name": "《高效整理工作笔记》", "priceCents": 3600},
+      {"name": "《儿童动物百科图鉴》", "priceCents": 6200},
+      {"name": "《家居收纳实用指南》", "priceCents": 3900}
+    ]
+  },
+  {
+    "code": "BEAUTY", "name": "美妆护肤", "variantStepCents": 200,
+    "variants": ["50ml", "80ml", "100ml", "120ml", "150ml"],
+    "items": [
+      {"name": "保湿修护面霜", "priceCents": 15900},
+      {"name": "温和氨基酸洁面乳", "priceCents": 6900},
+      {"name": "玻尿酸补水精华液", "priceCents": 17900},
+      {"name": "轻薄防晒乳 SPF50", "priceCents": 9900},
+      {"name": "舒缓保湿爽肤水", "priceCents": 7900},
+      {"name": "滋润身体乳", "priceCents": 8900},
+      {"name": "柔顺护发精油", "priceCents": 11900},
+      {"name": "控油清爽洗发露", "priceCents": 5900},
+      {"name": "卸妆洁面油", "priceCents": 10900},
+      {"name": "滋润护手霜", "priceCents": 3900}
+    ]
+  },
+  {
+    "code": "FOOD", "name": "食品", "variantStepCents": 100,
+    "variants": ["200g装", "300g装", "500g装", "750g装", "1kg装"],
+    "items": [
+      {"name": "每日混合坚果礼盒", "priceCents": 12900},
+      {"name": "原味燕麦片", "priceCents": 3900},
+      {"name": "无添加蔓越莓干", "priceCents": 4900},
+      {"name": "黑芝麻核桃粉", "priceCents": 5900},
+      {"name": "低糖全麦饼干", "priceCents": 2900},
+      {"name": "手工牛肉干", "priceCents": 7900},
+      {"name": "冻干草莓脆", "priceCents": 6900},
+      {"name": "原味腰果仁", "priceCents": 8900},
+      {"name": "云南小粒咖啡豆", "priceCents": 9900},
+      {"name": "红枣枸杞茶包", "priceCents": 4500}
+    ]
+  },
+  {
+    "code": "SPORTS", "name": "运动户外", "variantStepCents": 900,
+    "variants": ["黑色", "湖蓝色", "橙色", "灰色", "绿色"],
+    "items": [
+      {"name": "折叠家用健身车", "priceCents": 49900},
+      {"name": "加厚防滑瑜伽垫", "priceCents": 9900},
+      {"name": "可调节哑铃套装", "priceCents": 29900},
+      {"name": "轻量化露营折叠椅", "priceCents": 15900},
+      {"name": "户外徒步双肩背包", "priceCents": 25900},
+      {"name": "家用泡沫轴", "priceCents": 6900},
+      {"name": "弹力训练带套装", "priceCents": 5900},
+      {"name": "羽毛球双拍套装", "priceCents": 19900},
+      {"name": "露营便携照明灯", "priceCents": 12900},
+      {"name": "不锈钢运动保温杯", "priceCents": 8900}
+    ]
+  },
+  {
+    "code": "BABY", "name": "母婴用品", "variantStepCents": 600,
+    "variants": ["米白色", "浅粉色", "天空蓝", "浅灰色", "薄荷绿"],
+    "items": [
+      {"name": "可折叠婴儿餐椅", "priceCents": 19900},
+      {"name": "纯棉婴儿连体衣", "priceCents": 7900},
+      {"name": "宝宝安抚毯", "priceCents": 6900},
+      {"name": "婴儿洗澡浴盆", "priceCents": 15900},
+      {"name": "宝宝防滑学步袜", "priceCents": 3900},
+      {"name": "儿童积木收纳箱", "priceCents": 8900},
+      {"name": "婴儿床围护栏", "priceCents": 17900},
+      {"name": "儿童绘本收纳架", "priceCents": 12900},
+      {"name": "硅胶辅食餐具套装", "priceCents": 9900},
+      {"name": "宝宝外出便携背带", "priceCents": 23900}
+    ]
+  }
+]
