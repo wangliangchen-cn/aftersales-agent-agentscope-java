@@ -8,7 +8,7 @@
 
 ## 部署前
 
-1. 在本机执行 `./work/New-CloudCredentials.ps1`。生成的 `data/cloud-bootstrap-credentials.json` 是首次建库用的 11 个独立密码；`data/cloud-account-list.md` 供本机查看。两者均被 Git 忽略。
+1. 在本机执行 `./work/Rotate-CloudCredentials.ps1`。生成的 `data/cloud-bootstrap-credentials-rotated.json` 是首次建库用的 11 个独立密码；`data/cloud-account-list-rotated.md` 供本机查看。两者均被 Git 忽略。`target/railway-vars-rotated.json` 可导入 Railway Raw Editor，其中不包含 DeepSeek Key。不要将这些文件内容贴到聊天中。
 2. 在 Railway 新建项目，添加 PostgreSQL 和 Redis 服务，数据库保持私有网络访问。
 3. 从私有 GitHub 仓库创建应用服务，根目录使用仓库根目录；仓库内的 `Dockerfile` 构建 `cloud` Maven profile。
 
@@ -23,15 +23,15 @@
 | `DB_USER` | `${{Postgres.PGUSER}}` |
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
-| `DEEPSEEK_API_KEY` | 现有 DeepSeek API Key；设为 sealed variable |
-| `AFTERSALES_BOOTSTRAP_CREDENTIALS_JSON` | `data/cloud-bootstrap-credentials.json` 的全部 JSON 内容；设为 sealed variable |
+| `DEEPSEEK_API_KEY` | 新生成的 DeepSeek API Key，直接在 Railway 中填写；设为 sealed variable |
+| `AFTERSALES_BOOTSTRAP_CREDENTIALS_JSON` | `data/cloud-bootstrap-credentials-rotated.json` 的全部 JSON 内容；设为 sealed variable |
 
-首次启动成功后可以从 Railway 删除 `AFTERSALES_BOOTSTRAP_CREDENTIALS_JSON`，账号密码摘要已保存在 PostgreSQL。不要删除本机账号清单，否则无法用初始密码登录。若以后要改密码，需要增加正式的密码重置流程；修改初始变量不会覆盖现有账号。
+首次启动成功后可以从 Railway 删除 `AFTERSALES_BOOTSTRAP_CREDENTIALS_JSON`，账号密码摘要已保存在 PostgreSQL。不要删除本机账号清单，否则无法用初始密码登录。若以后要改密码，需要增加正式的密码重置流程；修改初始变量不会覆盖现有账号。已在对话中暴露的旧 DeepSeek Key 必须在 DeepSeek 控制台撤销，不能部署到云端。
 
 ## 上线检查
 
 1. 应用服务配置健康检查路径 `/actuator/health`，确认返回 `UP`。
-2. 生成 Railway 公网 HTTPS 域名，打开网页，使用 `data/cloud-account-list.md` 中的一个测试账号登录。
+2. 生成 Railway 公网 HTTPS 域名，打开网页，使用 `data/cloud-account-list-rotated.md` 中的一个测试账号登录。
 3. 分别查看自己订单、跨账号不可见订单、连续追问、刷新后历史恢复、另一个账号历史隔离。
 4. 验证 Redis 重启或 Java 实例重启后的登录状态，并监控 PostgreSQL、Redis 与应用的 CPU、内存和请求延迟。
 
