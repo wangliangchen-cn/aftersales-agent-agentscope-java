@@ -104,6 +104,18 @@ public final class AftersalesWorkflow {
             PolicyAnswerAgent.AnswerDraft draft = evidenceAwareAnswerer == null
                     ? answerer.apply(question, hits)
                     : evidenceAwareAnswerer.answer(question, hits, transactions);
+            return validateDraft(category, draft, hits, transactions);
+        } catch (RuntimeException e) {
+            LOG.error("售后工单处理失败", e);
+            return new Result("处理失败", category, null, List.of(), List.of(), List.of(),
+                    "处理过程中发生错误，请转人工核查");
+        }
+    }
+
+    /** Only evidence actually returned by the read-only tools may be cited. */
+    static Result validateDraft(String category, PolicyAnswerAgent.AnswerDraft draft,
+                                List<PolicyRetriever.PolicyHit> hits,
+                                List<DemoOrderService.OrderRecord> transactions) {
             if (draft == null) {
                 return transfer(category, "回答模型没有返回内容");
             }
@@ -154,14 +166,9 @@ public final class AftersalesWorkflow {
             }
             return new Result("已回答", category, draft.answer().trim(),
                     List.copyOf(citations), List.copyOf(transactionCitations), List.of(), "");
-        } catch (RuntimeException e) {
-            LOG.error("售后工单处理失败", e);
-            return new Result("处理失败", category, null, List.of(), List.of(), List.of(),
-                    "处理过程中发生错误，请转人工核查");
-        }
     }
 
-    private static Result transfer(String category, String reason) {
+    static Result transfer(String category, String reason) {
         return new Result("转人工", category, null, List.of(), List.of(), List.of(), reason);
     }
 }

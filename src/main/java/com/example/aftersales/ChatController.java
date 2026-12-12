@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -41,13 +43,13 @@ public final class ChatController {
     private static final Pattern TRANSACTION_ID = Pattern.compile(
             "(?<![A-Z0-9-])TXN-[A-Z0-9-]+(?![A-Z0-9-])",
             Pattern.CASE_INSENSITIVE);
-    private static final Set<String> ORDER_RELATED = Set.of(
-            "订单与支付", "售后与退款", "通用咨询");
+    private static final Duration TURN_TIMEOUT = Duration.ofSeconds(90);
     private static final int MAX_MESSAGES = 20;
     private static final int HISTORY_PAGE_SIZE = 100;
     private final PolicyRetriever retriever = new PolicyRetriever(new PolicyRepository());
     private final DemoSessionService sessions;
     private final DemoOrderService orders;
+    private final ReadOnlyReActAnswer reactAnswer;
     private final TicketMetrics metrics;
     private final ChatHistoryRepository history;
     private final ObjectProvider<CloudAccountLease> cloudLocks;
@@ -57,7 +59,7 @@ public final class ChatController {
     private final String productId;
     private final boolean loginRequired;
 
-    public ChatController(DemoSessionService sessions, DemoOrderService orders,
+    public ChatController(DemoSessionService sessions, DemoOrderService orders, JdbcTemplate jdbc,
                           TicketMetrics metrics, ChatHistoryRepository history,
                           ObjectProvider<CloudAccountLease> cloudLocks,
                           @Value("${aftersales.demo.tenant-id}") String tenantId,
@@ -66,6 +68,7 @@ public final class ChatController {
                           @Value("${aftersales.chat.login-required:false}") boolean loginRequired) {
         this.sessions = sessions;
         this.orders = orders;
+        this.reactAnswer = new ReadOnlyReActAnswer(retriever, orders, jdbc);
         this.metrics = metrics;
         this.history = history;
         this.cloudLocks = cloudLocks;
@@ -209,6 +212,7 @@ public final class ChatController {
     ChatMessage respond(String message, String requestId,
                         DemoAccountService.AuthenticatedAccount account,
                         ChatState state) {
+        long deadlineNanos = System.nanoTime() + TURN_TIMEOUT.toNanos();
         List<String> explicitIds = transactionIds(message);
         if (explicitIds.size() > 1) {
             return clarify(state, message, message, requestId,
@@ -237,7 +241,8 @@ public final class ChatController {
                 .toList();
         ConversationPlanner.Plan plan;
         try (ConversationPlanner planner = new ConversationPlanner()) {
-            plan = planner.plan(message, turns, hints, account != null);
+            plan = planner.plan(message, turns, hints, account != null,
+                    Duration.ofNanos(Math.max(1, deadlineNanos - System.nanoTime())));
         }
         String effectiveQuestion = plan.continuePrevious() && state.pendingQuestion != null
                 ? state.pendingQuestion + "；补充：" + message : message;
@@ -270,15 +275,8 @@ public final class ChatController {
         }
 
         String category = plan.classification().category();
-        List<DemoOrderService.OrderRecord> evidence = transactionId != null
-                && ORDER_RELATED.contains(category)
-                ? List.of(byId.get(transactionId)) : List.of();
-        AftersalesWorkflow.Result result;
-        try (PolicyAnswerAgent answerAgent = new PolicyAnswerAgent()) {
-            AftersalesWorkflow workflow = new AftersalesWorkflow(
-                    ignored -> plan.classification(), retriever, answerAgent::answer, evidence);
-            result = workflow.handle(effectiveQuestion, tenantId, productId, LocalDate.now());
-        }
+        AftersalesWorkflow.Result result = reactAnswer.answer(effectiveQuestion, category,
+                tenantId, productId, LocalDate.now(), account, transactionId, deadlineNanos);
         state.pendingQuestion = null;
         String responseText = "已回答".equals(result.status())
                 ? result.answer()

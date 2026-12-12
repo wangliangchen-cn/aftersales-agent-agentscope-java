@@ -70,6 +70,11 @@ public final class ConversationPlanner implements AutoCloseable {
 
     public Plan plan(String message, List<Turn> history, List<OrderHint> orders,
                      boolean loggedIn) {
+        return plan(message, history, orders, loggedIn, Duration.ofSeconds(60));
+    }
+
+    public Plan plan(String message, List<Turn> history, List<OrderHint> orders,
+                     boolean loggedIn, Duration timeout) {
         StringBuilder prompt = new StringBuilder("用户已登录：")
                 .append(loggedIn ? "是" : "否")
                 .append("\n\n最近对话（只作上下文）：\n");
@@ -89,7 +94,8 @@ public final class ConversationPlanner implements AutoCloseable {
             }
         }
         Msg response = agent.call(List.of(new UserMessage(prompt.toString())), ModelPlan.class)
-                .block(Duration.ofSeconds(60));
+                .block(timeout.compareTo(Duration.ofSeconds(40)) > 0
+                        ? Duration.ofSeconds(40) : timeout);
         if (response == null) {
             throw new IllegalStateException("对话规划模型没有返回内容");
         }
